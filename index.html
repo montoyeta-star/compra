@@ -1,0 +1,851 @@
+<!-- ... existing code ... -->
+          <!-- Botón Estado Sincronización Familiar -->
+          <button id="syncHeaderBtn" onclick="openFamilySyncModal()" title="Sincronización familiar en vivo"
+            class="px-2.5 py-2 rounded-xl bg-white hover:bg-stone-50 border border-stone-200 active:scale-95 text-stone-800 transition flex items-center gap-1.5 text-xs font-bold shadow-2xs">
+            <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-stone-400 shrink-0"></span>
+            <span id="syncLabel" class="max-w-[78px] truncate">Local</span>
+          </button>
+
+          <!-- Selector rápido de Usuario Activo (1 a 4) -->
+          <button id="activeUserHeaderBtn" onclick="openUserSwitcherModal()" title="¿Quién eres? Cambiar usuario"
+            class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 active:scale-95 text-emerald-950 transition flex items-center gap-1.5 text-xs font-extrabold shadow-2xs">
+            <span id="headerUserAvatar" class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] flex items-center justify-center shrink-0">1</span>
+            <span id="headerUserName" class="max-w-[74px] truncate">Usuario 1</span>
+          </button>
+
+          <!-- Botón Historial / Últimos Cambios -->
+          <button onclick="openActivityModal()" title="Últimos cambios por usuario"
+            class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 transition text-sm font-bold">
+            🕒
+          </button>
+
+          <!-- Botón Gestionar Familias -->
+          <button onclick="openFamiliesModal()" title="Gestionar familias"
+            class="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-700 transition text-sm font-bold">
+            🏷️
+          </button>
+<!-- ... existing code ... -->
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CAMBIAR PRODUCTO DE FAMILIA                                  -->
+  <!-- ===================================================================== -->
+<!-- ... existing code ... -->
+      <div id="manageFamiliesList" class="overflow-y-auto space-y-2 flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3B: SELECTOR DE 4 USUARIOS Y PERFILES EDITABLES                 -->
+  <!-- ===================================================================== -->
+  <div id="userSwitcherModal" class="fixed inset-0 z-40 hidden bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">¿Quién está usando la lista?</h2>
+          <p class="text-xs text-stone-500">Elige tu perfil (4 usuarios) o edita los nombres. Cada cambio quedará guardado a tu nombre.</p>
+        </div>
+        <button onclick="closeModal('userSwitcherModal')" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="fourUsersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
+
+      <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-600">Preferencias del usuario activo</span>
+          <button type="button" onclick="closeModal('userSwitcherModal'); openActivityModal();"
+            class="text-xs font-extrabold text-emerald-700 hover:underline">
+            Ver últimos cambios →
+          </button>
+        </div>
+        <p id="activeUserPrefSummary" class="text-xs text-stone-500"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3C: ÚLTIMOS CAMBIOS (REGISTRO PERSISTENTE POR USUARIO)          -->
+  <!-- ===================================================================== -->
+  <div id="activityModal" class="fixed inset-0 z-40 hidden bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">Últimos cambios</h2>
+          <p class="text-xs text-stone-500">Registro guardado de qué hizo cada uno de los 4 usuarios</p>
+        </div>
+        <button onclick="closeModal('activityModal')" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="activityFilterChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
+
+      <div id="activityFeedList" class="overflow-y-auto space-y-2 flex-1 pr-1"></div>
+
+      <div class="pt-3 mt-2 border-t border-stone-100 flex items-center justify-between">
+        <span id="activityCountLabel" class="text-[11px] text-stone-400">0 movimientos</span>
+        <button type="button" onclick="clearActivityLog()"
+          class="text-xs font-bold text-rose-600 hover:underline">
+          Borrar historial
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: SALA FAMILIAR EN VIVO (FIREBASE FIRESTORE + AUTH)            -->
+  <!-- ===================================================================== -->
+<!-- ... existing code ... -->
+          const localSnap = window.getCurrentListSnapshot?.();
+          await setDoc(roomRef, {
+            roomCode: cleanCode,
+            families: localSnap.families,
+            items: localSnap.items,
+            users: localSnap.users,
+            activityLog: localSnap.activityLog,
+            updatedAt: Date.now(),
+            updatedBy: currentUser.uid,
+            lastEditorName: localSnap.activeUserName || 'Usuario 1'
+          });
+          window.setSyncStatusUI?.('synced', `Sincronizado · ${cleanCode}`, Date.now());
+        } else {
+          const data = initialSnap.data();
+          if (Array.isArray(data.families) && Array.isArray(data.items)) {
+            isApplyingRemote = true;
+            window.applyRemoteListData?.(data.families, data.items, data.updatedAt, data.users, data.activityLog);
+            isApplyingRemote = false;
+          }
+          window.setSyncStatusUI?.('synced', `Sincronizado · ${cleanCode}`, data.updatedAt || Date.now());
+        }
+
+        unsubscribeRoom = onSnapshot(
+          roomRef,
+          (docSnap) => {
+            if (!docSnap.exists()) return;
+            const data = docSnap.data();
+            if (!Array.isArray(data.families) || !Array.isArray(data.items)) return;
+
+            if (data.updatedBy === currentUser?.uid && window._skipOwnSnapshotOnce) {
+              window._skipOwnSnapshotOnce = false;
+              window.setSyncStatusUI?.('synced', `Sincronizado · ${cleanCode}`, data.updatedAt);
+              return;
+            }
+
+            isApplyingRemote = true;
+            window.applyRemoteListData?.(data.families, data.items, data.updatedAt, data.users, data.activityLog);
+            isApplyingRemote = false;
+            window.setSyncStatusUI?.('synced', `Sincronizado · ${cleanCode}`, data.updatedAt);
+          },
+          (err) => {
+            console.error('Error en suscripción Firestore:', err);
+            window.setSyncStatusUI?.('error', `Local · ${cleanCode}`);
+          }
+        );
+      } catch (err) {
+        console.error('Error al conectar con sala familiar:', err);
+        window.setSyncStatusUI?.('error', `Local · ${cleanCode}`);
+      }
+    }
+
+    async function pushListToFamilyRoom(roomCode, families, items, extraPayload = {}) {
+      const cleanCode = normalizeRoomCode(roomCode);
+      if (!cleanCode || isApplyingRemote) return;
+
+      if (!navigator.onLine) {
+        window.setSyncStatusUI?.('offline', `Sin red · ${cleanCode}`);
+        return;
+      }
+
+      const ready = await ensureFirebaseAuthAndDb();
+      if (!ready) {
+        window.setSyncStatusUI?.('local_room', `Sala ${cleanCode} (Local)`);
+        return;
+      }
+
+      window.setSyncStatusUI?.('syncing', 'Sincronizando...');
+      try {
+        const roomRef = getRoomRef(cleanCode);
+        const nowTs = Date.now();
+        window._skipOwnSnapshotOnce = true;
+        await setDoc(roomRef, {
+          roomCode: cleanCode,
+          families,
+          items,
+          users: extraPayload.users || [],
+          activityLog: extraPayload.activityLog || [],
+          updatedAt: nowTs,
+          updatedBy: currentUser.uid,
+          lastEditorName: extraPayload.lastEditorName || 'Usuario 1'
+        }, { merge: true });
+        window.setSyncStatusUI?.('synced', `Sincronizado · ${cleanCode}`, nowTs);
+      } catch (err) {
+        console.error('Error guardando en Firestore:', err);
+        window.setSyncStatusUI?.('error', `Local · ${cleanCode}`);
+      }
+    }
+<!-- ... existing code ... -->
+    const STORAGE_KEY = 'la_meua_compra_data_v2';
+    const ROOM_KEY = 'la_meua_compra_room_v2';
+    const AUTH_KEY = 'la_meua_compra_auth_v1';
+    const AUTH_USER = 'monty';
+    const AUTH_PASS = '223344cc';
+
+    const DEFAULT_USERS = [
+      { id: 'u1', name: 'Usuario 1', badge: '1', colorClass: 'bg-emerald-600 text-white', pillClass: 'bg-emerald-100 text-emerald-900 border-emerald-300', statusFilter: 'pending', familyFilter: 'ALL' },
+      { id: 'u2', name: 'Usuario 2', badge: '2', colorClass: 'bg-sky-600 text-white', pillClass: 'bg-sky-100 text-sky-900 border-sky-300', statusFilter: 'pending', familyFilter: 'ALL' },
+      { id: 'u3', name: 'Usuario 3', badge: '3', colorClass: 'bg-amber-600 text-white', pillClass: 'bg-amber-100 text-amber-900 border-amber-300', statusFilter: 'pending', familyFilter: 'ALL' },
+      { id: 'u4', name: 'Usuario 4', badge: '4', colorClass: 'bg-purple-600 text-white', pillClass: 'bg-purple-100 text-purple-900 border-purple-300', statusFilter: 'pending', familyFilter: 'ALL' }
+    ];
+<!-- ... existing code ... -->
+    let state = {
+      families: [],
+      items: [],
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      activeUserId: 'u1',
+      activityLog: [],
+      statusFilter: 'pending', // 'pending' | 'all' | 'checked'
+      familyFilter: 'ALL',     // 'ALL' o id de familia
+      searchQuery: '',
+      roomCode: ''
+    };
+
+    let movingItemId = null;
+    let activityUserFilter = 'ALL';
+    let resetConfirmStep = false;
+    let toastTimer = null;
+    let syncMode = 'local';
+    let lastSyncTs = null;
+
+    function getActiveUser() {
+      const found = state.users.find(u => u.id === state.activeUserId);
+      return found || state.users[0] || DEFAULT_USERS[0];
+    }
+
+    function getUserById(userId) {
+      return state.users.find(u => u.id === userId) || state.users[0] || DEFAULT_USERS[0];
+    }
+
+    function recordActivity(actionType, description, itemName = '') {
+      const user = getActiveUser();
+      const entry = {
+        id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        userId: user.id,
+        userName: user.name,
+        userBadge: user.badge,
+        actionType,
+        description,
+        itemName,
+        timestamp: Date.now()
+      };
+      state.activityLog.unshift(entry);
+      if (state.activityLog.length > 150) {
+        state.activityLog = state.activityLog.slice(0, 150);
+      }
+      return entry;
+    }
+
+    function clearActivityLog() {
+      state.activityLog = [];
+      saveState();
+      renderActivityFeed();
+      showToast('🗑️ Historial de cambios borrado');
+    }
+
+    function selectActiveUser(userId) {
+      const target = state.users.find(u => u.id === userId);
+      if (!target) return;
+
+      // Guardar vista actual del usuario saliente
+      const prevUser = getActiveUser();
+      if (prevUser) {
+        prevUser.statusFilter = state.statusFilter;
+        prevUser.familyFilter = state.familyFilter;
+      }
+
+      state.activeUserId = target.id;
+      state.statusFilter = target.statusFilter || 'pending';
+      state.familyFilter = target.familyFilter || 'ALL';
+
+      saveState({ pushRemote: true });
+      updateActiveUserHeaderUI();
+      renderFourUsersGrid();
+      render();
+      showToast(`👤 Cambiado a ${target.name}`);
+    }
+
+    function updateUserName(userId, newName) {
+      const user = state.users.find(u => u.id === userId);
+      if (!user) return;
+      const trimmed = String(newName || '').trim();
+      if (!trimmed) return;
+      const oldName = user.name;
+      user.name = trimmed;
+
+      // Actualizar menciones recientes del mismo usuario
+      state.activityLog.forEach(ev => {
+        if (ev.userId === userId) ev.userName = trimmed;
+      });
+      state.items.forEach(it => {
+        if (it.lastUserId === userId) it.lastUserName = trimmed;
+      });
+
+      recordActivity('profile', `renombró el perfil "${oldName}" a "${trimmed}"`);
+      saveState({ pushRemote: true });
+      updateActiveUserHeaderUI();
+      renderFourUsersGrid();
+      render();
+      showToast(`✏️ Perfil guardado como "${trimmed}"`);
+    }
+
+    function updateActiveUserHeaderUI() {
+      const user = getActiveUser();
+      const avatarEl = document.getElementById('headerUserAvatar');
+      const nameEl = document.getElementById('headerUserName');
+      if (avatarEl) {
+        avatarEl.textContent = user.badge || '1';
+        avatarEl.className = `w-5 h-5 rounded-full text-[11px] flex items-center justify-center shrink-0 ${user.colorClass || 'bg-emerald-600 text-white'}`;
+      }
+      if (nameEl) nameEl.textContent = user.name;
+    }
+
+    function openUserSwitcherModal() {
+      renderFourUsersGrid();
+      document.getElementById('userSwitcherModal').classList.remove('hidden');
+    }
+
+    function renderFourUsersGrid() {
+      const grid = document.getElementById('fourUsersGrid');
+      const prefSummary = document.getElementById('activeUserPrefSummary');
+      if (!grid) return;
+
+      const activeUser = getActiveUser();
+
+      grid.innerHTML = state.users.map(u => {
+        const isCurrent = u.id === state.activeUserId;
+        const userChangesCount = state.activityLog.filter(ev => ev.userId === u.id).length;
+        return `
+          <div class="p-3 rounded-2xl border transition flex flex-col gap-2 ${
+            isCurrent
+              ? 'bg-emerald-50/90 border-emerald-400 shadow-2xs'
+              : 'bg-stone-50 border-stone-200/90 hover:bg-stone-100/70'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="selectActiveUser('${u.id}')"
+                class="flex items-center gap-2 text-left min-w-0 flex-1">
+                <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 ${u.colorClass}">
+                  ${escapeHtml(u.badge)}
+                </span>
+                <span class="text-xs font-extrabold text-stone-900 truncate">
+                  ${isCurrent ? '✓ Activo' : 'Usar perfil'}
+                </span>
+              </button>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-stone-200 text-stone-600 shrink-0">
+                ${userChangesCount} cambios
+              </span>
+            </div>
+
+            <input type="text" value="${escapeHtml(u.name)}" aria-label="Nombre de ${escapeHtml(u.name)}"
+              onchange="updateUserName('${u.id}', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        `;
+      }).join('');
+
+      if (prefSummary) {
+        const famLabel = state.familyFilter === 'ALL'
+          ? 'Todas las familias'
+          : (state.families.find(f => f.id === state.familyFilter)?.name || 'Familia');
+        const statusLabel = state.statusFilter === 'pending'
+          ? 'Por comprar'
+          : (state.statusFilter === 'checked' ? 'Comprados' : 'Todos');
+        prefSummary.textContent = `${activeUser.name} · Vista: ${statusLabel} · Filtro: ${famLabel}`;
+      }
+    }
+
+    function openActivityModal() {
+      activityUserFilter = 'ALL';
+      renderActivityFilterChips();
+      renderActivityFeed();
+      document.getElementById('activityModal').classList.remove('hidden');
+    }
+
+    function setActivityUserFilter(uId) {
+      activityUserFilter = uId;
+      renderActivityFilterChips();
+      renderActivityFeed();
+    }
+
+    function renderActivityFilterChips() {
+      const bar = document.getElementById('activityFilterChips');
+      if (!bar) return;
+      let html = `
+        <button type="button" onclick="setActivityUserFilter('ALL')"
+          class="px-3 py-1 rounded-full text-xs font-bold shrink-0 border transition ${
+            activityUserFilter === 'ALL'
+              ? 'bg-stone-900 text-white border-stone-900'
+              : 'bg-white text-stone-600 border-stone-200'
+          }">
+          Todos (${state.activityLog.length})
+        </button>
+      `;
+      state.users.forEach(u => {
+        const cnt = state.activityLog.filter(ev => ev.userId === u.id).length;
+        const selected = activityUserFilter === u.id;
+        html += `
+          <button type="button" onclick="setActivityUserFilter('${u.id}')"
+            class="px-3 py-1 rounded-full text-xs font-bold shrink-0 border transition ${
+              selected
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white text-stone-700 border-stone-200'
+            }">
+            ${escapeHtml(u.name)} (${cnt})
+          </button>
+        `;
+      });
+      bar.innerHTML = html;
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 45) return 'Ahora mismo';
+      if (diffSec < 3600) return `Hace ${Math.floor(diffSec / 60)} min`;
+      if (diffSec < 86400) return `Hace ${Math.floor(diffSec / 3600)} h`;
+      return new Date(ts).toLocaleDateString([], { day: '2-digit', month: 'short' });
+    }
+
+    function renderActivityFeed() {
+      const list = document.getElementById('activityFeedList');
+      const countLbl = document.getElementById('activityCountLabel');
+      if (!list) return;
+
+      const entries = activityUserFilter === 'ALL'
+        ? state.activityLog
+        : state.activityLog.filter(ev => ev.userId === activityUserFilter);
+
+      if (countLbl) countLbl.textContent = `${entries.length} movimientos`;
+
+      if (entries.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl bg-stone-50 border border-stone-200/70 text-xs text-stone-400">
+            Todavía no hay cambios registrados en este filtro.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = entries.map(ev => {
+        const u = getUserById(ev.userId);
+        return `
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${u.colorClass}">
+                ${escapeHtml(ev.userBadge || u.badge || '1')}
+              </span>
+              <div class="min-w-0">
+                <p class="text-xs text-stone-800 leading-snug break-words">
+                  <strong class="font-extrabold text-stone-900">${escapeHtml(ev.userName || u.name)}</strong>
+                  ${escapeHtml(ev.description)}
+                </p>
+                <span class="text-[10px] text-stone-400 font-medium">${formatRelativeTime(ev.timestamp)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+<!-- ... existing code ... -->
+    function initApp() {
+      try {
+        const urlSala = getRoomFromUrl();
+        const storedSala = localStorage.getItem(ROOM_KEY) || '';
+        state.roomCode = urlSala || storedSala;
+        if (state.roomCode) {
+          localStorage.setItem(ROOM_KEY, state.roomCode);
+        }
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.families) && Array.isArray(parsed.items)) {
+            state.families = parsed.families;
+            state.items = parsed.items;
+            state.users = Array.isArray(parsed.users) && parsed.users.length === 4
+              ? parsed.users
+              : JSON.parse(JSON.stringify(DEFAULT_USERS));
+            state.activeUserId = parsed.activeUserId || state.users[0].id;
+            state.activityLog = Array.isArray(parsed.activityLog) ? parsed.activityLog : [];
+            const activeU = getActiveUser();
+            state.statusFilter = activeU.statusFilter || parsed.statusFilter || 'pending';
+            state.familyFilter = activeU.familyFilter || 'ALL';
+          } else {
+            loadDefaultCatalog();
+          }
+        } else {
+          loadDefaultCatalog();
+        }
+      } catch (e) {
+        console.error('Error cargando localStorage:', e);
+        loadDefaultCatalog();
+      }
+
+      updateActiveUserHeaderUI();
+      updateSyncVisuals();
+      render();
+
+      if (getRoomFromUrl()) {
+        showToast(`🔗 Sala ${state.roomCode} detectada en el enlace`);
+      }
+    }
+
+    function loadDefaultCatalog() {
+      state.families = JSON.parse(JSON.stringify(INITIAL_FAMILIES));
+      state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+      state.activeUserId = 'u1';
+      state.activityLog = [];
+      state.items = INITIAL_ITEMS_RAW.map((it, idx) => ({
+        id: `prod_${idx + 1}_${Date.now()}`,
+        familyId: it.familyId,
+        name: it.name,
+        note: '',
+        checked: it.checked,
+        lastUserId: 'u1',
+        lastUserName: 'Usuario 1',
+        updatedAt: Date.now()
+      }));
+      state.statusFilter = 'pending';
+      state.familyFilter = 'ALL';
+      saveState({ pushRemote: true });
+    }
+
+    function saveState(opts = { pushRemote: true }) {
+      const activeU = getActiveUser();
+      if (activeU) {
+        activeU.statusFilter = state.statusFilter;
+        activeU.familyFilter = state.familyFilter;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          families: state.families,
+          items: state.items,
+          users: state.users,
+          activeUserId: state.activeUserId,
+          activityLog: state.activityLog,
+          statusFilter: state.statusFilter
+        }));
+      } catch (e) {
+        console.error('Error guardando localStorage:', e);
+      }
+
+      if (opts.pushRemote !== false && state.roomCode && window.FirebaseFamilySync) {
+        window.FirebaseFamilySync.pushListToFamilyRoom(state.roomCode, state.families, state.items, {
+          users: state.users,
+          activityLog: state.activityLog,
+          lastEditorName: activeU ? activeU.name : 'Usuario 1'
+        });
+      }
+    }
+
+    // Puentes con FirebaseFamilySync
+    window.getActiveRoomCode = () => state.roomCode;
+    window.getCurrentListSnapshot = () => ({
+      families: state.families,
+      items: state.items,
+      users: state.users,
+      activityLog: state.activityLog,
+      activeUserName: getActiveUser()?.name || 'Usuario 1'
+    });
+
+    window.applyRemoteListData = (remoteFamilies, remoteItems, updatedAt, remoteUsers = null, remoteActivity = null) => {
+      if (!Array.isArray(remoteFamilies) || !Array.isArray(remoteItems)) return;
+      const collapsedMap = {};
+      state.families.forEach(f => { collapsedMap[f.id] = Boolean(f.collapsed); });
+
+      state.families = remoteFamilies.map(f => ({
+        ...f,
+        badgeBg: f.badgeBg || 'bg-stone-100 text-stone-700 border-stone-200',
+        collapsed: Object.prototype.hasOwnProperty.call(collapsedMap, f.id) ? collapsedMap[f.id] : Boolean(f.collapsed)
+      }));
+      state.items = remoteItems;
+
+      if (Array.isArray(remoteUsers) && remoteUsers.length === 4) {
+        const localById = {};
+        state.users.forEach(u => { localById[u.id] = u; });
+        state.users = remoteUsers.map(ru => ({
+          ...ru,
+          statusFilter: localById[ru.id]?.statusFilter || ru.statusFilter || 'pending',
+          familyFilter: localById[ru.id]?.familyFilter || ru.familyFilter || 'ALL'
+        }));
+      }
+
+      if (Array.isArray(remoteActivity)) {
+        state.activityLog = remoteActivity.slice(0, 150);
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          families: state.families,
+          items: state.items,
+          users: state.users,
+          activeUserId: state.activeUserId,
+          activityLog: state.activityLog,
+          statusFilter: state.statusFilter
+        }));
+      } catch (e) {}
+
+      if (updatedAt) lastSyncTs = updatedAt;
+      updateActiveUserHeaderUI();
+      render();
+    };
+<!-- ... existing code ... -->
+    function toggleItem(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const user = getActiveUser();
+      item.checked = !item.checked;
+      item.lastUserId = user.id;
+      item.lastUserName = user.name;
+      item.updatedAt = Date.now();
+
+      recordActivity(
+        item.checked ? 'check' : 'uncheck',
+        item.checked ? `marcó como comprado "${item.name}"` : `puso por comprar "${item.name}"`,
+        item.name
+      );
+
+      saveState();
+      render();
+
+      showToast(
+        item.checked ? `✓ "${item.name}" (${user.name})` : `↩️ "${item.name}" por comprar (${user.name})`,
+        () => {
+          item.checked = !item.checked;
+          item.lastUserId = user.id;
+          item.lastUserName = user.name;
+          item.updatedAt = Date.now();
+          recordActivity('undo', `deshizo el cambio en "${item.name}"`, item.name);
+          saveState();
+          render();
+        }
+      );
+    }
+
+    function toggleFamilyCollapse(familyId) {
+      const fam = state.families.find(f => f.id === familyId);
+      if (!fam) return;
+      fam.collapsed = !fam.collapsed;
+      saveState({ pushRemote: false });
+      render();
+    }
+
+    function toggleCollapseAll() {
+      const anyExpanded = state.families.some(f => !f.collapsed);
+      state.families.forEach(f => f.collapsed = anyExpanded);
+      saveState({ pushRemote: false });
+      render();
+    }
+
+    function toggleFamilyItems(familyId, checkedVal) {
+      const user = getActiveUser();
+      const fam = state.families.find(f => f.id === familyId);
+      let changed = 0;
+      state.items.forEach(i => {
+        if (i.familyId === familyId && i.checked !== checkedVal) {
+          i.checked = checkedVal;
+          i.lastUserId = user.id;
+          i.lastUserName = user.name;
+          i.updatedAt = Date.now();
+          changed++;
+        }
+      });
+      if (changed > 0) {
+        recordActivity(
+          'bulk_family',
+          checkedVal
+            ? `marcó ${changed} productos en ${fam ? fam.name : 'familia'}`
+            : `puso por comprar ${changed} productos en ${fam ? fam.name : 'familia'}`
+        );
+        saveState();
+        render();
+        showToast(checkedVal ? `✓ ${changed} marcados (${user.name})` : `🔄 ${changed} por comprar (${user.name})`);
+      }
+    }
+<!-- ... existing code ... -->
+                      ${item.note ? `<span class="block text-xs text-stone-400 truncate mt-0.5">${escapeHtml(item.note)}</span>` : ''}
+                      ${item.lastUserName ? `<span class="block text-[10px] text-stone-400 mt-0.5">Por ${escapeHtml(item.lastUserName)}${item.updatedAt ? ` · ${formatRelativeTime(item.updatedAt)}` : ''}</span>` : ''}
+                    </div>
+                  </button>
+<!-- ... existing code ... -->
+    function saveItemForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('itemNameInput').value.trim();
+      const familyId = document.getElementById('itemFamilySelect').value;
+      const note = document.getElementById('itemNoteInput').value.trim();
+      const pending = document.getElementById('itemPendingCheck').checked;
+      if (!name) return;
+
+      const user = getActiveUser();
+      const fam = state.families.find(f => f.id === familyId);
+
+      if (editId) {
+        const item = state.items.find(i => i.id === editId);
+        if (item) {
+          item.name = name;
+          item.familyId = familyId;
+          item.note = note;
+          item.checked = !pending;
+          item.lastUserId = user.id;
+          item.lastUserName = user.name;
+          item.updatedAt = Date.now();
+        }
+        recordActivity('edit', `editó "${name}"`, name);
+        showToast(`✏️ "${name}" actualizado (${user.name})`);
+      } else {
+        state.items.unshift({
+          id: `prod_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          familyId,
+          name,
+          note,
+          checked: !pending,
+          lastUserId: user.id,
+          lastUserName: user.name,
+          updatedAt: Date.now()
+        });
+        if (fam) fam.collapsed = false;
+        recordActivity('add', `añadió "${name}" en ${fam ? fam.name : 'lista'}`, name);
+        showToast(`✅ "${name}" añadido (${user.name})`);
+      }
+
+      saveState();
+      closeModal('itemModal');
+      render();
+    }
+
+    function deleteCurrentItem() {
+      const editId = document.getElementById('editItemId').value;
+      closeModal('itemModal');
+      deleteItemDirect(editId);
+    }
+
+    function deleteItemDirect(itemId) {
+      const idx = state.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const user = getActiveUser();
+      const removed = state.items[idx];
+      state.items.splice(idx, 1);
+      recordActivity('delete', `eliminó "${removed.name}"`, removed.name);
+      saveState();
+      render();
+
+      showToast(`🗑️ "${removed.name}" eliminado (${user.name})`, () => {
+        state.items.splice(idx, 0, removed);
+        recordActivity('restore', `restauró "${removed.name}"`, removed.name);
+        saveState();
+        render();
+      });
+    }
+<!-- ... existing code ... -->
+    function confirmMoveItem(targetFamId) {
+      const item = state.items.find(i => i.id === movingItemId);
+      const fam = state.families.find(f => f.id === targetFamId);
+      if (item && fam) {
+        const user = getActiveUser();
+        item.familyId = targetFamId;
+        item.lastUserId = user.id;
+        item.lastUserName = user.name;
+        item.updatedAt = Date.now();
+        fam.collapsed = false;
+        recordActivity('move', `movió "${item.name}" a ${fam.icon} ${fam.name}`, item.name);
+        saveState();
+        render();
+        showToast(`📦 Movido a ${fam.icon} ${fam.name} (${user.name})`);
+      }
+      closeModal('moveModal');
+    }
+<!-- ... existing code ... -->
+    function createNewFamily(e) {
+      e.preventDefault();
+      const iconInput = document.getElementById('newFamilyIcon');
+      const nameInput = document.getElementById('newFamilyName');
+      const name = nameInput.value.trim();
+      const icon = iconInput.value.trim() || '📦';
+      if (!name) return;
+
+      const user = getActiveUser();
+      state.families.push({
+        id: 'fam_' + Date.now(),
+        name,
+        icon,
+        badgeBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        collapsed: false
+      });
+
+      recordActivity('family_create', `creó la familia "${icon} ${name}"`);
+      nameInput.value = '';
+      iconInput.value = '📦';
+      saveState();
+      renderManageFamiliesList();
+      render();
+      showToast(`🏷️ Familia "${name}" creada (${user.name})`);
+    }
+
+    function updateFamilyProp(famId, prop, value) {
+      const fam = state.families.find(f => f.id === famId);
+      if (!fam || !value.trim()) return;
+      const oldVal = fam[prop];
+      fam[prop] = value.trim();
+      if (prop === 'name' && oldVal !== fam.name) {
+        recordActivity('family_rename', `renombró familia "${oldVal}" a "${fam.name}"`);
+      }
+      saveState();
+      render();
+    }
+
+    function moveFamilyOrder(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= state.families.length) return;
+      const tmp = state.families[index];
+      state.families[index] = state.families[target];
+      state.families[target] = tmp;
+      recordActivity('family_order', `reordenó la familia "${tmp.name}"`);
+      saveState();
+      renderManageFamiliesList();
+      render();
+    }
+
+    function deleteFamily(famId) {
+      if (state.families.length <= 1) return;
+      const deletedFam = state.families.find(f => f.id === famId);
+      const fallback = state.families.find(f => f.id !== famId);
+      state.items.forEach(i => {
+        if (i.familyId === famId) i.familyId = fallback.id;
+      });
+      if (state.familyFilter === famId) state.familyFilter = 'ALL';
+      state.families = state.families.filter(f => f.id !== famId);
+      recordActivity('family_delete', `eliminó la familia "${deletedFam ? deletedFam.name : famId}"`);
+      saveState();
+      renderManageFamiliesList();
+      render();
+      showToast(`Familia eliminada (artículos movidos a ${fallback.name})`);
+    }
+<!-- ... existing code ... -->
+    function bulkSetChecked(val) {
+      const user = getActiveUser();
+      state.items.forEach(i => {
+        i.checked = val;
+        i.lastUserId = user.id;
+        i.lastUserName = user.name;
+        i.updatedAt = Date.now();
+      });
+      recordActivity('bulk_all', val ? 'marcó TODOS los productos como comprados' : 'puso TODOS los productos por comprar');
+      saveState();
+      closeModal('settingsModal');
+      render();
+      showToast(val ? `✅ Todos marcados (${user.name})` : `🔄 Todos por comprar (${user.name})`);
+    }
+<!-- ... existing code ... -->
+    ['itemModal', 'moveModal', 'familiesModal', 'userSwitcherModal', 'activityModal', 'familySyncModal', 'settingsModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target === this) closeModal(id);
+      });
+    });
+<!-- ... existing code ... -->
