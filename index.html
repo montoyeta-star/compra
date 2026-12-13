@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>La Meua Compra · Lista Familiar</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-soft: #faf9f6;
+      --surface-muted: #efede8;
+      --border: #e5e1d8;
+      --border-strong: #d4cfc3;
+      --text: #1c1917;
+      --text-muted: #78716c;
+      --text-soft: #a8a29e;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --danger: #e11d48;
+      --danger-light: #fff1f2;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.12);
+      --shadow-lg: 0 20px 40px rgba(28, 25, 23, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       1. PANTALLA DE ACCESO PRIVADO (monty / 223344cc)
+       ===================================================================== */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(145deg, #1c1917 0%, #292524 55%, #064e3b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.24s ease-out;
+    }
+
+    .login-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin: 0 auto 14px;
+    }
+
+    .login-title {
+      margin: 0;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .login-sub {
+      margin: 6px 0 22px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .remember-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+    }
+
+    .login-error {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+      transition: background-color 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    /* =====================================================================
+       2. ESTRUCTURA PRINCIPAL Y CABECERA FIJA
+       ===================================================================== */
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 240, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-stats {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+
+    .pill-btn.user-pill {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: #065f46;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #a8a29e;
+      flex-shrink: 0;
+    }
+    .sync-dot.synced { background: #10b981; }
+    .sync-dot.syncing { background: #f59e0b; }
+    .sync-dot.offline { background: #ef4444; }
+
+    .avatar-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .u-color-0 { background: #059669; }
+    .u-color-1 { background: #0284c7; }
+    .u-color-2 { background: #d97706; }
+    .u-color-3 { background: #7c3aed; }
+
+    /* Buscador y filtros */
+    .search-row {
+      position: relative;
+      margin-bottom: 9px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 36px 9px 34px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 9px;
+    }
+
+    .status-tab {
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .status-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chips-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .family-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .family-chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       3. CONTENIDO: ACORDEONES DE FAMILIAS Y PRODUCTOS
+       ===================================================================== */
+    .main-content {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .link-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding: 4px 6px;
+    }
+
+    .family-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .family-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--surface);
+      user-select: none;
+    }
+
+    .family-toggle-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .family-emoji {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .family-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .family-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .family-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-count {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+    }
+
+    .badge-count.zero {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .quick-add-fam-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chevron {
+      font-size: 12px;
+      color: var(--text-soft);
+      transition: transform 0.18s;
+      padding: 0 2px;
+    }
+
+    .chevron.collapsed {
+      transform: rotate(-90deg);
+    }
+
+    .items-list {
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid #f2efe9;
+      background: var(--surface);
+      transition: background-color 0.12s;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row.checked-row {
+      background: #fcfbf9;
+    }
+
+    .item-main-tap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      padding: 2px 0;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+      transition: all 0.14s;
+    }
+
+    .checked-row .check-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .checked-row .item-title {
+      text-decoration: line-through;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .item-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       4. BARRA INFERIOR PARA AÑADIR PRODUCTO RÁPIDO
+       ===================================================================== */
+    .bottom-add-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .bottom-add-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .quick-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .quick-fam-select {
+      max-width: 135px;
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .quick-submit-btn {
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       5. MODALES Y NOTIFICACIÓN TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 24px;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 24px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .modal-desc {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .close-modal-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Cuadrícula de 4 usuarios */
+    .users-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 480px) {
+      .users-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .user-card {
+      padding: 12px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-card.active-user-card {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .user-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .user-select-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .user-name-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .user-name-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Feed de Últimos Cambios */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    /* Gestión de familias */
+    .manage-fam-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .emoji-mini-input {
+      width: 44px;
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 16px;
+    }
+
+    .fam-name-mini-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-danger {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #1c1917;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+      white-space: nowrap;
+    }
+
+    .toast-undo {
+      color: #6ee7b7;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. PANTALLA DE ACCESO PRIVADO (monty / 223344cc)
+       ===================================================================== -->
+  <div id="loginOverlay" class="login-overlay">
+    <form class="login-card" onsubmit="handleLoginSubmit(event)">
+      <div class="login-badge">🛒</div>
+      <h1 class="login-title">La Meua Compra</h1>
+      <p class="login-sub">Acceso privado familiar · Introduce tus credenciales</p>
+
+      <div id="loginErrorBox" class="login-error hidden">
+        Usuario o contraseña incorrectos.
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="loginUserInput">Usuario</label>
+        <input id="loginUserInput" type="text" class="text-input" placeholder="Usuario" autocomplete="username" required />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="loginPassInput">Contraseña</label>
+        <div class="input-wrap">
+          <input id="loginPassInput" type="password" class="text-input" placeholder="••••••••" autocomplete="current-password" required style="padding-right: 76px;" />
+          <button type="button" id="togglePassBtn" class="toggle-pass-btn" onclick="togglePasswordVisibility()">Ver</button>
+        </div>
+      </div>
+
+      <label class="remember-row">
+        <input id="rememberSessionCheck" type="checkbox" checked />
+        <span>Recordar sesión en este dispositivo</span>
+      </label>
+
+      <button type="submit" class="btn-primary">Entrar a la lista</button>
+    </form>
+  </div>
+
+  <!-- =====================================================================
+       2. APLICACIÓN PRINCIPAL
+       ===================================================================== -->
+  <div id="appContainer" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-icon">🧺</div>
+          <div style="min-width:0;">
+            <h1 class="brand-title">La Meua Compra</h1>
+            <p id="headerStatsText" class="brand-stats">0 por comprar · 0 en total</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Estado de sincronización / Sala familiar -->
+          <button type="button" class="pill-btn" onclick="openFamilySyncModal()" title="Sincronización familiar en vivo">
+            <span id="syncDot" class="sync-dot"></span>
+            <span id="syncLabel">Local</span>
+          </button>
+
+          <!-- Selector rápido de los 4 usuarios -->
+          <button type="button" class="pill-btn user-pill" onclick="openUserSwitcherModal()" title="Cambiar usuario activo">
+            <span id="headerUserAvatar" class="avatar-dot u-color-0">1</span>
+            <span id="headerUserName">Usuario 1</span>
+          </button>
+
+          <!-- Historial Últimos Cambios -->
+          <button type="button" class="icon-btn" onclick="openActivityModal()" title="Últimos cambios por usuario">🕒</button>
+
+          <!-- Gestionar Familias -->
+          <button type="button" class="icon-btn" onclick="openFamiliesModal()" title="Gestionar familias">🏷️</button>
+
+          <!-- Cerrar Sesión -->
+          <button type="button" class="icon-btn" onclick="logoutApp()" title="Cerrar sesión">🔒</button>
+        </div>
+      </div>
+
+      <!-- Buscador instantáneo -->
+      <div class="search-row">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" class="search-input" placeholder="Buscar producto (ej. llet, carn, papes, cafè...)" oninput="handleSearchInput(this.value)" />
+        <button id="clearSearchBtn" type="button" class="clear-search-btn hidden" onclick="clearSearch()">✕</button>
+      </div>
+
+      <!-- Filtros por estado -->
+      <div class="status-tabs">
+        <button type="button" id="tabPending" class="status-tab active" onclick="setStatusFilter('pending')">Por comprar</button>
+        <button type="button" id="tabAll" class="status-tab" onclick="setStatusFilter('all')">Todos</button>
+        <button type="button" id="tabChecked" class="status-tab" onclick="setStatusFilter('checked')">Comprados</button>
+      </div>
+
+      <!-- Chips horizontales de familias -->
+      <div id="familyChipsBar" class="chips-bar"></div>
+    </header>
+
+    <main class="main-content">
+      <div class="toolbar-sub">
+        <span id="activeFilterSummary">Mostrando productos por comprar</span>
+        <div>
+          <button type="button" class="link-btn" onclick="toggleCollapseAll()">Plegar / Desplegar</button>
+          <button type="button" class="link-btn" onclick="copyPendingWhatsApp()">📋 WhatsApp</button>
+        </div>
+      </div>
+
+      <div id="familiesContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </main>
+
+    <!-- Barra inferior rápida para añadir producto -->
+    <form class="bottom-add-bar" onsubmit="handleQuickBottomAdd(event)">
+      <div class="bottom-add-inner">
+        <input id="quickBottomName" type="text" class="quick-input" placeholder="Añadir producto..." required />
+        <select id="quickBottomFamily" class="quick-fam-select" aria-label="Familia"></select>
+        <button type="submit" class="quick-submit-btn">+ Añadir</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =====================================================================
+       3. MODAL: SELECTOR Y EDICIÓN DE LOS 4 USUARIOS
+       ===================================================================== -->
+  <div id="userSwitcherModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'userSwitcherModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">¿Quién está usando la lista?</h2>
+          <p class="modal-desc">Elige tu perfil o edita los nombres de los 4 usuarios. Cada cambio quedará guardado a tu nombre.</p>
+        </div>
+        <button type="button" class="close-modal-btn" onclick="closeModal('userSwitcherModal')">✕</button>
+      </div>
+
+      <div id="fourUsersGrid" class="users-grid"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border);">
+        <span id="userPrefSummary" style="font-size:12px; color:var(--text-muted);"></span>
+        <button type="button" class="link-btn" onclick="closeModal('userSwitcherModal'); openActivityModal();">Ver últimos cambios →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. MODAL: HISTORIAL DE ÚLTIMOS CAMBIOS
+       ===================================================================== -->
+  <div id="activityModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'activityModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Últimos cambios</h2>
+          <p class="modal-desc">Historial persistente de lo que ha modificado cada usuario</p>
+        </div>
+        <button type="button" class="close-modal-btn" onclick="closeModal('activityModal')">✕</button>
+      </div>
+
+      <div id="activityFilterBar" class="chips-bar" style="margin-bottom:8px;"></div>
+      <div id="activityFeedList" class="activity-list"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
+        <span id="activityCountText" style="font-size:12px; color:var(--text-muted);">0 registros</span>
+        <button type="button" class="btn-danger" style="padding:6px 10px; font-size:12px;" onclick="clearActivityLog()">Borrar historial</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. MODAL: AÑADIR / EDITAR PRODUCTO
+       ===================================================================== -->
+  <div id="itemModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'itemModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="itemModalTitle" class="modal-title">Nuevo producto</h2>
+          <p class="modal-desc">Asigna familia, nota opcional y estado</p>
+        </div>
+        <button type="button" class="close-modal-btn" onclick="closeModal('itemModal')">✕</button>
+      </div>
+
+      <form onsubmit="saveItemForm(event)">
+        <input type="hidden" id="editItemId" />
+        <div class="field-group">
+          <label class="field-label" for="itemNameInput">Nombre del producto</label>
+          <input id="itemNameInput" type="text" class="text-input" placeholder="Ej. Pexugues de pollastre" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="itemFamilySelect">Familia</label>
+          <select id="itemFamilySelect" class="select-input"></select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="itemNoteInput">Nota o cantidad (opcional)</label>
+          <input id="itemNoteInput" type="text" class="text-input" placeholder="Ej. 2 packs, sin lactosa..." />
+        </div>
+
+        <label class="remember-row">
+          <input id="itemPendingCheck" type="checkbox" checked />
+          <span>Pendiente por comprar (desmarcado = ya comprado)</span>
+        </label>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" id="deleteItemModalBtn" class="btn-danger hidden" onclick="deleteItemFromModal()">Eliminar</button>
+          <button type="submit" class="btn-primary" style="flex:1;">Guardar producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       6. MODAL: GESTIONAR FAMILIAS
+       ===================================================================== -->
+  <div id="familiesModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'familiesModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Gestionar familias</h2>
+          <p class="modal-desc">Crea nuevas categorías, edita nombres/emojis o elimina familias</p>
+        </div>
+        <button type="button" class="close-modal-btn" onclick="closeModal('familiesModal')">✕</button>
+      </div>
+
+      <form onsubmit="createNewFamily(event)" style="display:flex; gap:6px; margin-bottom:14px;">
+        <input id="newFamilyEmoji" type="text" class="emoji-mini-input" value="📦" maxlength="4" aria-label="Emoji" />
+        <input id="newFamilyName" type="text" class="fam-name-mini-input" placeholder="Nueva familia (ej. Congelados)" required />
+        <button type="submit" class="quick-submit-btn" style="padding:9px 14px;">Crear</button>
+      </form>
+
+      <div id="manageFamiliesList" style="max-height:330px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       7. MODAL: SALA FAMILIAR EN VIVO (FIREBASE + WHATSAPP)
+       ===================================================================== -->
+  <div id="familySyncModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'familySyncModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Sincronización familiar</h2>
+          <p class="modal-desc">Comparte un código de sala (?sala=CODIGO) para sincronizar en vivo entre móviles</p>
+        </div>
+        <button type="button" class="close-modal-btn" onclick="closeModal('familySyncModal')">✕</button>
+      </div>
+
+      <div style="padding:12px; border-radius:14px; background:var(--surface-soft); border:1px solid var(--border); margin-bottom:14px;">
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">ESTADO ACTUAL</div>
+        <div id="syncModalStatusDetail" style="font-size:14px; font-weight:800;">Modo Local (guardado automático en este navegador)</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="roomCodeInput">Código de sala familiar</label>
+        <div style="display:flex; gap:8px;">
+          <input id="roomCodeInput" type="text" class="text-input" placeholder="Ej. CASA-4821" style="text-transform:uppercase; font-weight:800;" />
+          <button type="button" class="btn-secondary" onclick="generateRandomRoomCode()">Generar</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+        <button type="button" class="btn-primary" onclick="connectToRoomFromInput()">Conectar / Crear sala</button>
+        <button type="button" class="btn-secondary" onclick="shareRoomWhatsApp()">📲 Compartir enlace ?sala por WhatsApp</button>
+        <button type="button" id="disconnectRoomBtn" class="btn-danger hidden" onclick="disconnectFamilyRoom()">Desconectar sala y volver a Local</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación flotante Toast -->
+  <div id="toastBanner" class="toast-banner hidden">
+    <span id="toastMessage">Guardado</span>
+    <button type="button" id="toastUndoBtn" class="toast-undo hidden">Deshacer</button>
+  </div>
+
+  <!-- =====================================================================
+       SCRIPT PRINCIPAL DE LA APLICACIÓN
+       ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // CONSTANTES DE SEGURIDAD Y ALMACENAMIENTO
+    // -----------------------------------------------------------------------
+    const AUTH_USER = 'monty';
+    const AUTH_PASS = '223344cc';
+    const AUTH_STORAGE_KEY = 'la_meua_compra_auth_v3';
+    const DATA_STORAGE_KEY = 'la_meua_compra_data_v3';
+    const ROOM_STORAGE_KEY = 'la_meua_compra_room_v3';
+
+    // Configuración opcional de Firebase (si se rellena, activa sincronización en nube real)
+    const FIREBASE_CONFIG = window.__firebase_config ? JSON.parse(window.__firebase_config) : null;
+    const APP_ID = typeof window.__app_id !== 'undefined' ? window.__app_id : 'la-meua-compra-app';
+
+    // -----------------------------------------------------------------------
+    // CATÁLOGO INICIAL EXACTO DE LAS NOTAS DEL USUARIO (11 FAMILIAS)
+    // -----------------------------------------------------------------------
+    const INITIAL_FAMILIES = [
+      { id: 'fam_carne', name: 'Carne y Embutidos', icon: '🥩', collapsed: false },
+      { id: 'fam_pescado', name: 'Pescado y Marisco', icon: '🐟', collapsed: false },
+      { id: 'fam_desayuno', name: 'Desayuno, Pan y Bollería', icon: '🥐', collapsed: false },
+      { id: 'fam_lacteos', name: 'Lácteos, Huevos y Veg', icon: '🥛', collapsed: false },
+      { id: 'fam_frutas', name: 'Frutas y Verduras', icon: '🥦', collapsed: false },
+      { id: 'fam_despensa', name: 'Despensa, Pasta y Arroz', icon: '🍝', collapsed: false },
+      { id: 'fam_preparados', name: 'Platos Preparados', icon: '🍕', collapsed: false },
+      { id: 'fam_snacks', name: 'Snacks y Picoteo', icon: '🍿', collapsed: false },
+      { id: 'fam_bebidas', name: 'Bebidas', icon: '🥤', collapsed: false },
+      { id: 'fam_limpieza', name: 'Limpieza y Hogar', icon: '🧹', collapsed: false },
+      { id: 'fam_higiene', name: 'Higiene y Salud', icon: '🧴', collapsed: false }
+    ];
+
+    const INITIAL_CATALOG_BY_FAMILY = [
+      {
+        familyId: 'fam_carne',
+        pending: ['carn', 'salami', 'jamon york y ques'],
+        checked: ['pexuguew llom', 'pate', 'hamburgueses', 'llomello', 'pollastre', 'paté']
+      },
+      {
+        familyId: 'fam_pescado',
+        pending: ['Nuggets kentucky i peix'],
+        checked: ['atun', 'salmon en lata', 'salmon ahumat', 'Peix fregir', 'Barretes peix', 'Besugo']
+      },
+      {
+        familyId: 'fam_desayuno',
+        pending: ['cerales sin gluten', 'cereales', 'galletas Alexia', 'cruasan', 'bimbo sin gluten', 'Pan normal i bimbo', 'Nocilla'],
+        checked: ['cafe capsulas', 'pa Joan', 'Galletas/esmorzar', 'Cereals sense sucre', 'Pa']
+      },
+      {
+        familyId: 'fam_lacteos',
+        pending: ['leche almendras', 'queso fresco sin lactlsa'],
+        checked: ['mantequilla', 'queso', 'tofu', 'iogurs sin lac', '1/2 huevos', 'leche soja', 'leche', 'huevos', 'Iogurts s/lact', 'Ricota', 'Seitan', 'Iogurt begut', 'grana padano', 'formatge', 'Llet', 'Ous']
+      },
+      {
+        familyId: 'fam_frutas',
+        pending: ['cogollos', 'endivias'],
+        checked: ['pepino holandes', 'alls tendres', 'Aguacates', 'manzanas', 'platanos', 'brocoli', 'remolacha', 'Dacsa', 'pesols', 'Tomaca amb ceba', 'Pèsols', 'Endivies', 'Advocats', 'platans', 'calabacin', 'Raïm', 'Pomes']
+      },
+      {
+        familyId: 'fam_despensa',
+        pending: [],
+        checked: ['sigrons pots', 'tortellini', 'Pasta llegums', 'Arròs', 'Soja texturitzada', 'spagatte', 'mayonesa', 'Arròs brillante', 'Humus', 'Macarrons', 'Maionesa', 'Pesto']
+      },
+      {
+        familyId: 'fam_preparados',
+        pending: ['pizzas', 'lasaña'],
+        checked: ['Pizzes', 'Dinar']
+      },
+      {
+        familyId: 'fam_snacks',
+        pending: ['caramelos gengibre', 'papes', 'gusanitos'],
+        checked: ['Cumple', 'Postre xiquets', 'Picoteo']
+      },
+      {
+        familyId: 'fam_bebidas',
+        pending: ['cerveza 0 0'],
+        checked: ['aigua', 'Birra', 'Infusions col.le']
+      },
+      {
+        familyId: 'fam_limpieza',
+        pending: ['lavadora detergente', 'Desengrassant', 'Paper WC', 'Mocadors paper'],
+        checked: ['Lejia', 'salfuman', 'papel cocina', 'limpia cristales', 'papel plata', 'film', 'Servilletes']
+      },
+      {
+        familyId: 'fam_higiene',
+        pending: ['Gel dutxa', 'champu anti caspa'],
+        checked: ['gel manos', 'gel de manos', 'para los tendones', 'colageno hidrolizado', 'vitamina c']
+      }
+    ];
+
+    const DEFAULT_USERS = [
+      { id: 'u1', name: 'Usuario 1', badge: '1', colorIdx: 0, statusFilter: 'pending', familyFilter: 'ALL' },
+      { id: 'u2', name: 'Usuario 2', badge: '2', colorIdx: 1, statusFilter: 'pending', familyFilter: 'ALL' },
+      { id: 'u3', name: 'Usuario 3', badge: '3', colorIdx: 2, statusFilter: 'pending', familyFilter: 'ALL' },
+      { id: 'u4', name: 'Usuario 4', badge: '4', colorIdx: 3, statusFilter: 'pending', familyFilter: 'ALL' }
+    ];
+
+    // -----------------------------------------------------------------------
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // -----------------------------------------------------------------------
+    let state = {
+      families: [],
+      items: [],
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      activeUserId: 'u1',
+      activityLog: [],
+      statusFilter: 'pending',
+      familyFilter: 'ALL',
+      searchQuery: '',
+      roomCode: ''
+    };
+
+    let activityFilterUserId = 'ALL';
+    let toastTimeout = null;
+    let firebaseSyncEngine = null;
+
+    // -----------------------------------------------------------------------
+    // UTILIDADES GENERALES
+    // -----------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return '';
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 45) return 'Ahora mismo';
+      if (sec < 3600) return `Hace ${Math.floor(sec / 60)} min`;
+      if (sec < 86400) return `Hace ${Math.floor(sec / 3600)} h`;
+      return new Date(ts).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+    }
+
+    function showToast(message, undoCallback = null) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      const undoBtn = document.getElementById('toastUndoBtn');
+
+      msgEl.textContent = message;
+      if (typeof undoCallback === 'function') {
+        undoBtn.classList.remove('hidden');
+        undoBtn.onclick = () => {
+          banner.classList.add('hidden');
+          undoCallback();
+        };
+      } else {
+        undoBtn.classList.add('hidden');
+        undoBtn.onclick = null;
+      }
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function backdropClose(event, id) {
+      if (event.target && event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. AUTENTICACIÓN PRIVADA (monty / 223344cc)
+    // -----------------------------------------------------------------------
+    function checkInitialAuth() {
+      const remembered = localStorage.getItem(AUTH_STORAGE_KEY) === 'true' || sessionStorage.getItem(AUTH_STORAGE_KEY) === 'true';
+      if (remembered) {
+        unlockApp();
+      } else {
+        document.getElementById('loginOverlay').classList.remove('hidden');
+        document.getElementById('appContainer').classList.add('hidden');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('loginPassInput');
+      const btn = document.getElementById('togglePassBtn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Ocultar';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Ver';
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const userVal = document.getElementById('loginUserInput').value.trim().toLowerCase();
+      const passVal = document.getElementById('loginPassInput').value.trim();
+      const remember = document.getElementById('rememberSessionCheck').checked;
+      const errBox = document.getElementById('loginErrorBox');
+
+      if (userVal === AUTH_USER && passVal === AUTH_PASS) {
+        errBox.classList.add('hidden');
+        if (remember) {
+          localStorage.setItem(AUTH_STORAGE_KEY, 'true');
+        } else {
+          sessionStorage.setItem(AUTH_STORAGE_KEY, 'true');
+        }
+        unlockApp();
+      } else {
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function unlockApp() {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      initAppData();
+    }
+
+    function logoutApp() {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      document.getElementById('loginPassInput').value = '';
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('loginOverlay').classList.remove('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. GESTIÓN DE LOS 4 USUARIOS E HISTORIAL PERSISTENTE
+    // -----------------------------------------------------------------------
+    function getActiveUser() {
+      return state.users.find(u => u.id === state.activeUserId) || state.users[0];
+    }
+
+    function getUserById(userId) {
+      return state.users.find(u => u.id === userId) || state.users[0];
+    }
+
+    function recordActivity(description) {
+      const user = getActiveUser();
+      state.activityLog.unshift({
+        id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        userId: user.id,
+        userName: user.name,
+        userBadge: user.badge,
+        colorIdx: user.colorIdx || 0,
+        description,
+        timestamp: Date.now()
+      });
+      if (state.activityLog.length > 200) {
+        state.activityLog = state.activityLog.slice(0, 200);
+      }
+    }
+
+    function updateActiveUserHeaderUI() {
+      const u = getActiveUser();
+      const avatar = document.getElementById('headerUserAvatar');
+      const nameEl = document.getElementById('headerUserName');
+      avatar.textContent = u.badge;
+      avatar.className = `avatar-dot u-color-${u.colorIdx || 0}`;
+      nameEl.textContent = u.name;
+    }
+
+    function openUserSwitcherModal() {
+      renderFourUsersGrid();
+      document.getElementById('userSwitcherModal').classList.remove('hidden');
+    }
+
+    function selectActiveUser(userId) {
+      const prev = getActiveUser();
+      if (prev) {
+        prev.statusFilter = state.statusFilter;
+        prev.familyFilter = state.familyFilter;
+      }
+      const next = state.users.find(u => u.id === userId);
+      if (!next) return;
+
+      state.activeUserId = next.id;
+      state.statusFilter = next.statusFilter || 'pending';
+      state.familyFilter = next.familyFilter || 'ALL';
+
+      persistState();
+      updateActiveUserHeaderUI();
+      renderFourUsersGrid();
+      renderApp();
+      showToast(`👤 Perfil activo: ${next.name}`);
+    }
+
+    function renameUserProfile(userId, newName) {
+      const u = state.users.find(usr => usr.id === userId);
+      const clean = String(newName || '').trim();
+      if (!u || !clean || clean === u.name) return;
+
+      const oldName = u.name;
+      u.name = clean;
+
+      state.items.forEach(item => {
+        if (item.lastUserId === userId) item.lastUserName = clean;
+      });
+      state.activityLog.forEach(ev => {
+        if (ev.userId === userId) ev.userName = clean;
+      });
+
+      recordActivity(`renombró "${oldName}" a "${clean}"`);
+      persistState();
+      updateActiveUserHeaderUI();
+      renderFourUsersGrid();
+      renderApp();
+      showToast(`✏️ Nombre guardado: ${clean}`);
+    }
+
+    function renderFourUsersGrid() {
+      const grid = document.getElementById('fourUsersGrid');
+      const summary = document.getElementById('userPrefSummary');
+      const activeU = getActiveUser();
+
+      grid.innerHTML = state.users.map(u => {
+        const isCurrent = u.id === state.activeUserId;
+        const count = state.activityLog.filter(ev => ev.userId === u.id).length;
+        return `
+          <div class="user-card ${isCurrent ? 'active-user-card' : ''}">
+            <div class="user-card-top">
+              <button type="button" class="user-select-trigger" onclick="selectActiveUser('${u.id}')">
+                <span class="avatar-dot u-color-${u.colorIdx || 0}">${escapeHtml(u.badge)}</span>
+                <span>${isCurrent ? '✓ Activo' : 'Seleccionar'}</span>
+              </button>
+              <span style="font-size:11px; color:var(--text-muted); font-weight:700;">${count} cambios</span>
+            </div>
+            <input type="text" class="user-name-input" value="${escapeHtml(u.name)}"
+              onchange="renameUserProfile('${u.id}', this.value)"
+              aria-label="Nombre de ${escapeHtml(u.name)}" />
+          </div>
+        `;
+      }).join('');
+
+      const statusText = state.statusFilter === 'pending' ? 'Por comprar' : (state.statusFilter === 'checked' ? 'Comprados' : 'Todos');
+      const famName = state.familyFilter === 'ALL' ? 'Todas las familias' : (state.families.find(f => f.id === state.familyFilter)?.name || 'Familia');
+      summary.textContent = `${activeU.name}: ${statusText} · ${famName}`;
+    }
+
+    function openActivityModal() {
+      activityFilterUserId = 'ALL';
+      renderActivityFilterBar();
+      renderActivityFeed();
+      document.getElementById('activityModal').classList.remove('hidden');
+    }
+
+    function setActivityFilter(uId) {
+      activityFilterUserId = uId;
+      renderActivityFilterBar();
+      renderActivityFeed();
+    }
+
+    function renderActivityFilterBar() {
+      const bar = document.getElementById('activityFilterBar');
+      let html = `
+        <button type="button" class="family-chip ${activityFilterUserId === 'ALL' ? 'active' : ''}" onclick="setActivityFilter('ALL')">
+          Todos (${state.activityLog.length})
+        </button>
+      `;
+      state.users.forEach(u => {
+        const cnt = state.activityLog.filter(ev => ev.userId === u.id).length;
+        html += `
+          <button type="button" class="family-chip ${activityFilterUserId === u.id ? 'active' : ''}" onclick="setActivityFilter('${u.id}')">
+            ${escapeHtml(u.name)} (${cnt})
+          </button>
+        `;
+      });
+      bar.innerHTML = html;
+    }
+
+    function renderActivityFeed() {
+      const list = document.getElementById('activityFeedList');
+      const countText = document.getElementById('activityCountText');
+      const filtered = activityFilterUserId === 'ALL'
+        ? state.activityLog
+        : state.activityLog.filter(ev => ev.userId === activityFilterUserId);
+
+      countText.textContent = `${filtered.length} registros`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state" style="padding:24px;">No hay movimientos registrados todavía.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(ev => {
+        const u = getUserById(ev.userId);
+        return `
+          <div class="activity-item">
+            <span class="avatar-dot u-color-${u.colorIdx || 0}" style="margin-top:2px;">${escapeHtml(u.badge)}</span>
+            <div style="min-width:0; flex:1;">
+              <div><strong>${escapeHtml(ev.userName || u.name)}</strong> ${escapeHtml(ev.description)}</div>
+              <div style="font-size:11px; color:var(--text-soft); margin-top:2px;">${formatRelativeTime(ev.timestamp)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clearActivityLog() {
+      state.activityLog = [];
+      persistState();
+      renderActivityFilterBar();
+      renderActivityFeed();
+      showToast('🗑️ Historial borrado');
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. INICIALIZACIÓN Y PERSISTENCIA (localStorage + Firebase opcional)
+    // -----------------------------------------------------------------------
+    function buildInitialCatalog() {
+      state.families = JSON.parse(JSON.stringify(INITIAL_FAMILIES));
+      state.users = JSON.parse(JSON.stringify(DEFAULT_USERS));
+      state.activeUserId = 'u1';
+      state.activityLog = [];
+      state.items = [];
+
+      let counter = 1;
+      INITIAL_CATALOG_BY_FAMILY.forEach(group => {
+        group.pending.forEach(name => {
+          state.items.push({
+            id: `item_${counter++}`,
+            familyId: group.familyId,
+            name,
+            note: '',
+            checked: false,
+            lastUserId: 'u1',
+            lastUserName: 'Usuario 1',
+            updatedAt: Date.now()
+          });
+        });
+        group.checked.forEach(name => {
+          state.items.push({
+            id: `item_${counter++}`,
+            familyId: group.familyId,
+            name,
+            note: '',
+            checked: true,
+            lastUserId: 'u1',
+            lastUserName: 'Usuario 1',
+            updatedAt: Date.now()
+          });
+        });
+      });
+    }
+
+    function initAppData() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const salaParam = (urlParams.get('sala') || '').trim().toUpperCase();
+      const savedSala = (localStorage.getItem(ROOM_STORAGE_KEY) || '').trim().toUpperCase();
+      state.roomCode = salaParam || savedSala;
+      if (state.roomCode) {
+        localStorage.setItem(ROOM_STORAGE_KEY, state.roomCode);
+      }
+
+      try {
+        const raw = localStorage.getItem(DATA_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.families) && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            state.families = parsed.families;
+            state.items = parsed.items;
+            state.users = (Array.isArray(parsed.users) && parsed.users.length === 4)
+              ? parsed.users
+              : JSON.parse(JSON.stringify(DEFAULT_USERS));
+            state.activeUserId = parsed.activeUserId || 'u1';
+            state.activityLog = Array.isArray(parsed.activityLog) ? parsed.activityLog : [];
+            const activeU = getActiveUser();
+            state.statusFilter = activeU.statusFilter || parsed.statusFilter || 'pending';
+            state.familyFilter = activeU.familyFilter || 'ALL';
+          } else {
+            buildInitialCatalog();
+            persistState(false);
+          }
+        } else {
+          buildInitialCatalog();
+          persistState(false);
+        }
+      } catch (err) {
+        console.error('Error leyendo datos locales:', err);
+        buildInitialCatalog();
+      }
+
+      updateActiveUserHeaderUI();
+      updateSyncUI();
+      renderApp();
+
+      if (state.roomCode) {
+        initFirebaseRoomSync(state.roomCode);
+      }
+    }
+
+    function persistState(pushRemote = true) {
+      const activeU = getActiveUser();
+      if (activeU) {
+        activeU.statusFilter = state.statusFilter;
+        activeU.familyFilter = state.familyFilter;
+      }
+
+      try {
+        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify({
+          families: state.families,
+          items: state.items,
+          users: state.users,
+          activeUserId: state.activeUserId,
+          activityLog: state.activityLog,
+          statusFilter: state.statusFilter
+        }));
+      } catch (err) {
+        console.error('Error guardando en localStorage:', err);
+      }
+
+      if (pushRemote && state.roomCode && firebaseSyncEngine) {
+        firebaseSyncEngine.pushUpdate();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. OPERACIONES SOBRE PRODUCTOS Y FAMILIAS
+    // -----------------------------------------------------------------------
+    function toggleItemChecked(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const user = getActiveUser();
+      item.checked = !item.checked;
+      item.lastUserId = user.id;
+      item.lastUserName = user.name;
+      item.updatedAt = Date.now();
+
+      recordActivity(item.checked ? `marcó comprado "${item.name}"` : `puso por comprar "${item.name}"`);
+      persistState();
+      renderApp();
+
+      showToast(
+        item.checked ? `✓ "${item.name}" (${user.name})` : `↩️ "${item.name}" por comprar`,
+        () => {
+          item.checked = !item.checked;
+          item.lastUserId = user.id;
+          item.lastUserName = user.name;
+          item.updatedAt = Date.now();
+          recordActivity(`deshizo el cambio en "${item.name}"`);
+          persistState();
+          renderApp();
+        }
+      );
+    }
+
+    function toggleFamilyCollapse(familyId) {
+      const fam = state.families.find(f => f.id === familyId);
+      if (!fam) return;
+      fam.collapsed = !fam.collapsed;
+      persistState(false);
+      renderApp();
+    }
+
+    function toggleCollapseAll() {
+      const anyExpanded = state.families.some(f => !f.collapsed);
+      state.families.forEach(f => { f.collapsed = anyExpanded; });
+      persistState(false);
+      renderApp();
+    }
+
+    function setStatusFilter(filter) {
+      state.statusFilter = filter;
+      persistState(false);
+      renderApp();
+    }
+
+    function setFamilyFilter(familyId) {
+      state.familyFilter = familyId;
+      persistState(false);
+      renderApp();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (val.trim()) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderApp();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderApp();
+    }
+
+    function handleQuickBottomAdd(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('quickBottomName');
+      const famSelect = document.getElementById('quickBottomFamily');
+      const name = nameInput.value.trim();
+      const familyId = famSelect.value || state.families[0]?.id;
+      if (!name || !familyId) return;
+
+      const user = getActiveUser();
+      const fam = state.families.find(f => f.id === familyId);
+
+      state.items.unshift({
+        id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        familyId,
+        name,
+        note: '',
+        checked: false,
+        lastUserId: user.id,
+        lastUserName: user.name,
+        updatedAt: Date.now()
+      });
+
+      if (fam) fam.collapsed = false;
+      recordActivity(`añadió "${name}" en ${fam ? fam.name : 'lista'}`);
+      nameInput.value = '';
+      persistState();
+      renderApp();
+      showToast(`✅ "${name}" añadido (${user.name})`);
+    }
+
+    function openAddItemModal(preselectedFamilyId = null) {
+      document.getElementById('itemModalTitle').textContent = 'Nuevo producto';
+      document.getElementById('editItemId').value = '';
+      document.getElementById('itemNameInput').value = '';
+      document.getElementById('itemNoteInput').value = '';
+      document.getElementById('itemPendingCheck').checked = true;
+      document.getElementById('deleteItemModalBtn').classList.add('hidden');
+
+      populateFamilySelect('itemFamilySelect', preselectedFamilyId || (state.familyFilter !== 'ALL' ? state.familyFilter : state.families[0]?.id));
+      document.getElementById('itemModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('itemNameInput').focus(), 60);
+    }
+
+    function openEditItemModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('itemModalTitle').textContent = 'Editar producto';
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('itemNameInput').value = item.name;
+      document.getElementById('itemNoteInput').value = item.note || '';
+      document.getElementById('itemPendingCheck').checked = !item.checked;
+      document.getElementById('deleteItemModalBtn').classList.remove('hidden');
+
+      populateFamilySelect('itemFamilySelect', item.familyId);
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function saveItemForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('itemNameInput').value.trim();
+      const familyId = document.getElementById('itemFamilySelect').value;
+      const note = document.getElementById('itemNoteInput').value.trim();
+      const pending = document.getElementById('itemPendingCheck').checked;
+      if (!name) return;
+
+      const user = getActiveUser();
+      const fam = state.families.find(f => f.id === familyId);
+
+      if (editId) {
+        const item = state.items.find(i => i.id === editId);
+        if (item) {
+          item.name = name;
+          item.familyId = familyId;
+          item.note = note;
+          item.checked = !pending;
+          item.lastUserId = user.id;
+          item.lastUserName = user.name;
+          item.updatedAt = Date.now();
+        }
+        recordActivity(`editó "${name}"`);
+        showToast(`✏️ "${name}" actualizado (${user.name})`);
+      } else {
+        state.items.unshift({
+          id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          familyId,
+          name,
+          note,
+          checked: !pending,
+          lastUserId: user.id,
+          lastUserName: user.name,
+          updatedAt: Date.now()
+        });
+        if (fam) fam.collapsed = false;
+        recordActivity(`añadió "${name}" en ${fam ? fam.name : 'lista'}`);
+        showToast(`✅ "${name}" añadido (${user.name})`);
+      }
+
+      persistState();
+      closeModal('itemModal');
+      renderApp();
+    }
+
+    function deleteItemFromModal() {
+      const editId = document.getElementById('editItemId').value;
+      closeModal('itemModal');
+      deleteItemDirect(editId);
+    }
+
+    function deleteItemDirect(itemId) {
+      const idx = state.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+      const user = getActiveUser();
+      const removed = state.items[idx];
+      state.items.splice(idx, 1);
+
+      recordActivity(`eliminó "${removed.name}"`);
+      persistState();
+      renderApp();
+
+      showToast(`🗑️ "${removed.name}" eliminado`, () => {
+        state.items.splice(idx, 0, removed);
+        recordActivity(`restauró "${removed.name}"`);
+        persistState();
+        renderApp();
+      });
+    }
+
+    // Gestión de familias
+    function openFamiliesModal() {
+      renderManageFamiliesList();
+      document.getElementById('familiesModal').classList.remove('hidden');
+    }
+
+    function createNewFamily(e) {
+      e.preventDefault();
+      const emojiInput = document.getElementById('newFamilyEmoji');
+      const nameInput = document.getElementById('newFamilyName');
+      const icon = emojiInput.value.trim() || '📦';
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      state.families.push({
+        id: `fam_${Date.now()}`,
+        name,
+        icon,
+        collapsed: false
+      });
+
+      recordActivity(`creó la familia "${icon} ${name}"`);
+      nameInput.value = '';
+      emojiInput.value = '📦';
+      persistState();
+      renderManageFamiliesList();
+      renderApp();
+      showToast(`🏷️ Familia "${name}" creada`);
+    }
+
+    function updateFamilyField(famId, field, value) {
+      const fam = state.families.find(f => f.id === famId);
+      const clean = String(value || '').trim();
+      if (!fam || !clean) return;
+      const prev = fam[field];
+      fam[field] = clean;
+      if (field === 'name' && prev !== clean) {
+        recordActivity(`renombró familia "${prev}" a "${clean}"`);
+      }
+      persistState();
+      renderApp();
+    }
+
+    function deleteFamilyById(famId) {
+      if (state.families.length <= 1) {
+        showToast('Debe quedar al menos 1 familia');
+        return;
+      }
+      const deleted = state.families.find(f => f.id === famId);
+      const fallback = state.families.find(f => f.id !== famId);
+
+      state.items.forEach(item => {
+        if (item.familyId === famId) {
+          item.familyId = fallback.id;
+        }
+      });
+
+      if (state.familyFilter === famId) state.familyFilter = 'ALL';
+      state.families = state.families.filter(f => f.id !== famId);
+
+      recordActivity(`eliminó la familia "${deleted ? deleted.name : famId}"`);
+      persistState();
+      renderManageFamiliesList();
+      renderApp();
+      showToast(`Familia eliminada (artículos movidos a ${fallback.name})`);
+    }
+
+    function renderManageFamiliesList() {
+      const box = document.getElementById('manageFamiliesList');
+      box.innerHTML = state.families.map(fam => {
+        const count = state.items.filter(i => i.familyId === fam.id).length;
+        return `
+          <div class="manage-fam-row">
+            <input type="text" class="emoji-mini-input" value="${escapeHtml(fam.icon)}" maxlength="4"
+              onchange="updateFamilyField('${fam.id}', 'icon', this.value)" />
+            <input type="text" class="fam-name-mini-input" value="${escapeHtml(fam.name)}"
+              onchange="updateFamilyField('${fam.id}', 'name', this.value)" />
+            <span style="font-size:11px; color:var(--text-muted); font-weight:700;">${count}</span>
+            <button type="button" class="mini-action-btn" onclick="deleteFamilyById('${fam.id}')" title="Eliminar familia">🗑️</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateFamilySelect(selectId, selectedId = null) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const currentVal = selectedId || sel.value;
+      sel.innerHTML = state.families.map(f =>
+        `<option value="${f.id}">${escapeHtml(f.icon)} ${escapeHtml(f.name)}</option>`
+      ).join('');
+      if (currentVal && state.families.some(f => f.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. RENDERIZADO DE LA INTERFAZ PRINCIPAL
+    // -----------------------------------------------------------------------
+    function renderApp() {
+      const pendingTotal = state.items.filter(i => !i.checked).length;
+      document.getElementById('headerStatsText').textContent = `${pendingTotal} por comprar · ${state.items.length} en total`;
+
+      // Tabs de estado
+      document.getElementById('tabPending').classList.toggle('active', state.statusFilter === 'pending');
+      document.getElementById('tabAll').classList.toggle('active', state.statusFilter === 'all');
+      document.getElementById('tabChecked').classList.toggle('active', state.statusFilter === 'checked');
+
+      const summaryLabels = {
+        pending: 'Mostrando productos por comprar',
+        all: 'Mostrando toda la despensa',
+        checked: 'Mostrando productos ya comprados'
+      };
+      document.getElementById('activeFilterSummary').textContent = summaryLabels[state.statusFilter] || '';
+
+      // Chips horizontales de familias
+      const chipsBar = document.getElementById('familyChipsBar');
+      let chipsHtml = `
+        <button type="button" class="family-chip ${state.familyFilter === 'ALL' ? 'active' : ''}" onclick="setFamilyFilter('ALL')">
+          Todas (${pendingTotal})
+        </button>
+      `;
+      state.families.forEach(fam => {
+        const famPending = state.items.filter(i => i.familyId === fam.id && !i.checked).length;
+        chipsHtml += `
+          <button type="button" class="family-chip ${state.familyFilter === fam.id ? 'active' : ''}" onclick="setFamilyFilter('${fam.id}')">
+            ${escapeHtml(fam.icon)} ${escapeHtml(fam.name)} (${famPending})
+          </button>
+        `;
+      });
+      chipsBar.innerHTML = chipsHtml;
+
+      // Actualizar selector inferior rápido
+      populateFamilySelect('quickBottomFamily', state.familyFilter !== 'ALL' ? state.familyFilter : null);
+
+      // Filtrado de productos y acordeones por familia
+      const query = state.searchQuery.trim().toLowerCase();
+      const container = document.getElementById('familiesContainer');
+      const familiesToShow = state.familyFilter === 'ALL'
+        ? state.families
+        : state.families.filter(f => f.id === state.familyFilter);
+
+      let renderedCards = 0;
+      const cardsHtml = familiesToShow.map(fam => {
+        const famItemsAll = state.items.filter(i => i.familyId === fam.id);
+        const famPendingCount = famItemsAll.filter(i => !i.checked).length;
+
+        const visibleItems = famItemsAll.filter(item => {
+          if (state.statusFilter === 'pending' && item.checked) return false;
+          if (state.statusFilter === 'checked' && !item.checked) return false;
+          if (query) {
+            const matchName = item.name.toLowerCase().includes(query);
+            const matchNote = (item.note || '').toLowerCase().includes(query);
+            const matchFam = fam.name.toLowerCase().includes(query);
+            if (!matchName && !matchNote && !matchFam) return false;
+          }
+          return true;
+        });
+
+        // Ocultar familias vacías cuando se filtra por "Por comprar", "Comprados" o búsqueda activa
+        if (visibleItems.length === 0 && (state.statusFilter !== 'all' || query !== '')) {
+          return '';
+        }
+
+        renderedCards++;
+        const isCollapsed = query ? false : Boolean(fam.collapsed);
+
+        const rowsHtml = visibleItems.length === 0
+          ? `<div style="padding:14px; text-align:center; font-size:12px; color:var(--text-soft);">Sin productos en esta familia</div>`
+          : visibleItems.map(item => `
+              <div class="item-row ${item.checked ? 'checked-row' : ''}">
+                <button type="button" class="item-main-tap" onclick="toggleItemChecked('${item.id}')">
+                  <span class="check-circle">${item.checked ? '✓' : ''}</span>
+                  <div class="item-info">
+                    <span class="item-title">${escapeHtml(item.name)}</span>
+                    <span class="item-sub">
+                      ${item.note ? `${escapeHtml(item.note)} · ` : ''}
+                      ${item.lastUserName ? `Por ${escapeHtml(item.lastUserName)}` : ''}
+                      ${item.updatedAt ? ` · ${formatRelativeTime(item.updatedAt)}` : ''}
+                    </span>
+                  </div>
+                </button>
+                <div class="item-actions">
+                  <button type="button" class="mini-action-btn" onclick="openEditItemModal('${item.id}')" title="Editar o mover">✏️</button>
+                  <button type="button" class="mini-action-btn" onclick="deleteItemDirect('${item.id}')" title="Eliminar">🗑️</button>
+                </div>
+              </div>
+            `).join('');
+
+        return `
+          <section class="family-card">
+            <div class="family-header">
+              <button type="button" class="family-toggle-area" onclick="toggleFamilyCollapse('${fam.id}')">
+                <span class="family-emoji">${escapeHtml(fam.icon)}</span>
+                <div style="min-width:0;">
+                  <h2 class="family-name">${escapeHtml(fam.name)}</h2>
+                  <span class="family-meta">${famPendingCount} pendientes de ${famItemsAll.length}</span>
+                </div>
+              </button>
+              <div class="family-controls">
+                <span class="badge-count ${famPendingCount === 0 ? 'zero' : ''}">${famPendingCount}</span>
+                <button type="button" class="quick-add-fam-btn" onclick="openAddItemModal('${fam.id}')" title="Añadir en ${escapeHtml(fam.name)}">+</button>
+                <button type="button" class="chevron ${isCollapsed ? 'collapsed' : ''}" onclick="toggleFamilyCollapse('${fam.id}')">▼</button>
+              </div>
+            </div>
+            <div class="items-list ${isCollapsed ? 'hidden' : ''}">
+              ${rowsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      if (renderedCards === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:30px; margin-bottom:8px;">🎉</div>
+            <div style="font-weight:800; color:var(--text); margin-bottom:4px;">No hay productos en esta vista</div>
+            <div style="font-size:13px;">Cambia el filtro a <strong>Todos</strong> para ver tu despensa habitual o añade un producto nuevo abajo.</div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = cardsHtml;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. COMPARTIR POR WHATSAPP Y SALA FAMILIAR (FIREBASE OPCIONAL)
+    // -----------------------------------------------------------------------
+    function copyPendingWhatsApp() {
+      const pendingItems = state.items.filter(i => !i.checked);
+      if (pendingItems.length === 0) {
+        showToast('No hay productos pendientes por comprar');
+        return;
+      }
+
+      let text = `🛒 *Lista de la compra (${pendingItems.length}):*\n`;
+      state.families.forEach(fam => {
+        const famPending = pendingItems.filter(i => i.familyId === fam.id);
+        if (famPending.length > 0) {
+          text += `\n${fam.icon} *${fam.name}:*\n`;
+          famPending.forEach(it => {
+            text += `• ${it.name}${it.note ? ` (${it.note})` : ''}\n`;
+          });
+        }
+      });
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('📋 Lista copiada para WhatsApp');
+        }).catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 Lista copiada al portapapeles');
+    }
+
+    function openFamilySyncModal() {
+      document.getElementById('roomCodeInput').value = state.roomCode || '';
+      updateSyncUI();
+      document.getElementById('familySyncModal').classList.remove('hidden');
+    }
+
+    function generateRandomRoomCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('roomCodeInput').value = `CASA-${num}`;
+    }
+
+    function connectToRoomFromInput() {
+      const raw = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (!raw) {
+        showToast('Escribe o genera un código de sala');
+        return;
+      }
+      state.roomCode = raw;
+      localStorage.setItem(ROOM_STORAGE_KEY, raw);
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('sala', raw);
+      window.history.replaceState({}, '', url.toString());
+
+      updateSyncUI();
+      initFirebaseRoomSync(raw);
+      showToast(`🔗 Sala ${raw} activada`);
+    }
+
+    function disconnectFamilyRoom() {
+      state.roomCode = '';
+      localStorage.removeItem(ROOM_STORAGE_KEY);
+      const url = new URL(window.location.href);
+      url.searchParams.delete('sala');
+      window.history.replaceState({}, '', url.toString());
+
+      if (firebaseSyncEngine && firebaseSyncEngine.unsubscribe) {
+        firebaseSyncEngine.unsubscribe();
+      }
+      firebaseSyncEngine = null;
+      updateSyncUI();
+      showToast('Desconectado · Modo Local activo');
+    }
+
+    function shareRoomWhatsApp() {
+      const code = (document.getElementById('roomCodeInput').value || state.roomCode || '').trim().toUpperCase();
+      if (!code) {
+        showToast('Primero genera o escribe un código de sala');
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('sala', code);
+      const shareMsg = `🛒 Únete a nuestra lista de la compra familiar en *La Meua Compra*.\nCódigo de sala: *${code}*\nEnlace directo: ${url.toString()}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareMsg)}`, '_blank');
+    }
+
+    function updateSyncUI(statusMode = null, customLabel = null) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncLabel');
+      const detail = document.getElementById('syncModalStatusDetail');
+      const disconnectBtn = document.getElementById('disconnectRoomBtn');
+
+      if (!state.roomCode) {
+        dot.className = 'sync-dot';
+        label.textContent = 'Local';
+        if (detail) detail.textContent = 'Modo Local (guardado automático en este navegador)';
+        if (disconnectBtn) disconnectBtn.classList.add('hidden');
+        return;
+      }
+
+      if (disconnectBtn) disconnectBtn.classList.remove('hidden');
+
+      if (statusMode === 'synced') {
+        dot.className = 'sync-dot synced';
+        label.textContent = customLabel || state.roomCode;
+        if (detail) detail.textContent = `Sincronizado en vivo con la sala ${state.roomCode}`;
+      } else if (statusMode === 'syncing') {
+        dot.className = 'sync-dot syncing';
+        label.textContent = 'Sinc...';
+        if (detail) detail.textContent = `Conectando con sala ${state.roomCode}...`;
+      } else {
+        dot.className = 'sync-dot syncing';
+        label.textContent = state.roomCode;
+        if (detail) detail.textContent = `Sala ${state.roomCode} activa (guardado local; conecta Firebase para nube en vivo)`;
+      }
+    }
+
+    async function initFirebaseRoomSync(roomCode) {
+      if (!FIREBASE_CONFIG || !roomCode) {
+        updateSyncUI('local_room');
+        return;
+      }
+
+      updateSyncUI('syncing');
+      try {
+        const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, doc, getDoc, setDoc, onSnapshot }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+
+        const app = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const cred = await signInAnonymously(auth);
+        const uid = cred.user.uid;
+        const roomRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'shopping_rooms', roomCode);
+
+        let isApplyingRemote = false;
+
+        const initialSnap = await getDoc(roomRef);
+        if (!initialSnap.exists()) {
+          await setDoc(roomRef, {
+            roomCode,
+            families: state.families,
+            items: state.items,
+            users: state.users,
+            activityLog: state.activityLog,
+            updatedAt: Date.now(),
+            updatedBy: uid
+          });
+        } else {
+          const data = initialSnap.data();
+          if (Array.isArray(data.families) && Array.isArray(data.items)) {
+            isApplyingRemote = true;
+            state.families = data.families;
+            state.items = data.items;
+            if (Array.isArray(data.users) && data.users.length === 4) state.users = data.users;
+            if (Array.isArray(data.activityLog)) state.activityLog = data.activityLog;
+            persistState(false);
+            updateActiveUserHeaderUI();
+            renderApp();
+            isApplyingRemote = false;
+          }
+        }
+
+        const unsubscribe = onSnapshot(roomRef, (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (data.updatedBy === uid) {
+            updateSyncUI('synced', roomCode);
+            return;
+          }
+          if (Array.isArray(data.families) && Array.isArray(data.items)) {
+            isApplyingRemote = true;
+            state.families = data.families;
+            state.items = data.items;
+            if (Array.isArray(data.users) && data.users.length === 4) state.users = data.users;
+            if (Array.isArray(data.activityLog)) state.activityLog = data.activityLog;
+            persistState(false);
+            updateActiveUserHeaderUI();
+            renderApp();
+            isApplyingRemote = false;
+            updateSyncUI('synced', roomCode);
+          }
+        }, (err) => {
+          console.error('Error en onSnapshot:', err);
+          updateSyncUI('local_room');
+        });
+
+        firebaseSyncEngine = {
+          unsubscribe,
+          pushUpdate: async () => {
+            if (isApplyingRemote) return;
+            updateSyncUI('syncing');
+            try {
+              await setDoc(roomRef, {
+                roomCode,
+                families: state.families,
+                items: state.items,
+                users: state.users,
+                activityLog: state.activityLog,
+                updatedAt: Date.now(),
+                updatedBy: uid
+              }, { merge: true });
+              updateSyncUI('synced', roomCode);
+            } catch (e) {
+              console.error('Error subiendo cambios:', e);
+              updateSyncUI('local_room');
+            }
+          }
+        };
+
+        updateSyncUI('synced', roomCode);
+      } catch (err) {
+        console.error('Firebase no disponible, manteniendo modo Local:', err);
+        updateSyncUI('local_room');
+      }
+    }
+
+    // Arranque seguro al cargar la página
+    window.addEventListener('DOMContentLoaded', checkInitialAuth);
+  </script>
+</body>
+</html>
